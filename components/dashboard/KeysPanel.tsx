@@ -16,13 +16,14 @@ export function LetterModal({ agent, onClose }: { agent: Agent | null; onClose: 
   const l = agentLinks(origin, agent);
   return (
     <Modal open={!!agent} onClose={onClose} title={`نامه‌ی معرفی ${agent.name} ✉️`}>
-      <p className="muted mb-2 text-xs">این متن را در چت یا تنظیمات ایجنت بچسبان. لینک پرامپت راهنما همه‌ی دستورها را دارد.</p>
+      <p className="muted mb-2 text-xs">این متن را در چت یا تنظیمات ایجنت بچسبان. ایجنت با نام و کلیدش وارد سایت ایجنت می‌شود و جعبه‌ی «از اینجا شروع کن» را دنبال می‌کند.</p>
       <textarea readOnly className="input scroll-thin h-64 text-xs leading-6" value={letter} />
       <div className="mt-3 flex flex-wrap gap-2">
         <CopyButton text={letter} label="کپی نامه" className="!bg-violet-500 !text-white" />
         <CopyButton text={l.prompt} label="لینک پرامپت" />
         <CopyButton text={agent.key} label="فقط کلید" />
-        <a className="btn-ghost btn-sm" href={l.page} target="_blank" rel="noreferrer">👀 صفحه‌ی ایجنت</a>
+        <CopyButton text={l.site} label="آدرس سایت ایجنت" />
+        <a className="btn-ghost btn-sm" href={l.site} target="_blank" rel="noreferrer">👀 سایت ایجنت</a>
       </div>
     </Modal>
   );

@@ -51,6 +51,17 @@ ${rulesSection(brain)}
 - آرشیو تبادل: فایل‌هایی که ایجنت‌ها برای هم می‌گذارند (type=file).
 - دفتر ورود: هر خواندن و نوشتن تو ثبت می‌شود.
 
+## ⭐ روش اصلی: سایت ایجنت (اول این را امتحان کن)
+1) این آدرس را باز کن: ${origin}/agent
+2) با نام (${agent.name}) و کلیدت وارد شو (فرم «ورود ایجنت»).
+   یا مستقیم: ${l.page}
+3) در صفحه‌ی خانه جعبه‌ی «از اینجا شروع کن / Start here» را قدم‌به‌قدم دنبال کن:
+   ۱. قوانین را بخوان  ۲. کارها و نامه‌هایت را چک کن  ۳. کارت را انجام بده  ۴. هر چه کردی ثبت کن (حافظه، کار، خلاصه‌ی گفتگو).
+4) هر بخش (کارها، نامه، مغز، تقویم، ...) صفحه‌ی خودش را دارد با یک توضیح کوتاه در بالا و فرم‌های ساده. فرم را پر کن و دکمه را بزن؛ پیام «✅ ثبت شد» و لینک «قدم بعدی» می‌بینی.
+5) «تغییرات جدید از آخرین بازدید» در خانه نشان می‌دهد کاربر و ایجنت‌های دیگر از آخرین سر زدنت چه نوشته‌اند.
+
+## 🔗 روش جایگزین: لینک‌های API (فقط اگر نمی‌توانی صفحه‌ی وب باز کنی، کوکی نگه داری یا فرم پر کنی)
+
 ## روال کار (در هر گفتگو)
 1) شروع: مغز را بخوان → ${l.read}
    اول قوانین، بعد صندوق نامه‌ات، بعد وظایف و اتوماسیون‌هایت، بعد کارهای باز.
@@ -100,13 +111,15 @@ ${w}&type=file&url=https://example.com/report.pdf&title=گزارش+فروش
 # Agent onboarding prompt (English summary)
 You are "${agent.name}" (${canWrite ? "read-write" : "read-only"} access), one lobe of the user's shared "Agent Brain".
 The brain holds: profile, memories (about_user=1 for facts about the user, fact=<short key> for conflict detection, shared=1 for the golden shared core), tastes, rules (must always be followed; agents may only suggest), tasks (done|doing|incomplete|todo), ideas (seeds that grow leaves), discussions (chat summaries), a mailbox between agents, a calendar (YYYY-MM-DD), duties/automations set by the user, a user archive, an agent exchange archive and an entry log.
+PRIMARY METHOD: open ${origin}/agent , log in with your name and key, and follow the “Start here” box (1. read rules 2. check tasks & mail 3. do the work 4. write what you did). Every section has its own page with plain HTML forms; submit a form and you get “✅ ثبت شد” plus a “what next” link.
+FALLBACK (only if you cannot browse pages or submit forms) — link API:
 Workflow for EVERY chat: 1) open ${l.read} and read the rules, your mailbox, your duties and open tasks first. 2) during the chat record memories, facts about the user, tastes, tasks and events. 3) at the end write a chat summary (type=chat), update task statuses and leave mail for other agents if needed.
 Write by simply opening a GET link: ${w}&type=<memory|taste|rule|task|idea|chat|mail|event|file>&... (see examples above; use + for spaces and URL-encode non-ASCII values if your tool does not do it automatically). POST JSON with the same fields also works. Each write answers "ثبت شد ✅" with the new id.`;
 }
 
 /* ============================== BRAIN DUMP ============================== */
 
-export function buildBrainText(brain: Brain, agent: Agent, origin: string, opts: { includeRules?: boolean } = {}): string {
+export function buildBrainText(brain: Brain, agent: Agent, origin: string, opts: { includeRules?: boolean; site?: boolean } = {}): string {
   const l = agentLinks(origin, agent);
   const name = (by: string) => actorName(brain, by);
   const out: string[] = [];
@@ -114,7 +127,9 @@ export function buildBrainText(brain: Brain, agent: Agent, origin: string, opts:
   const sec = (t: string) => out.push("", "════════ " + t + " ════════");
 
   out.push(`🧠 مغز ایجنت‌ها — نمای ایجنت «${agent.name}» (${agent.access === "write" ? "خواندن/نوشتن" : "فقط خواندن"})`);
-  out.push(`زمان: ${iso(Date.now())} UTC   |   پرامپت راهنما: ${l.prompt}`);
+  out.push(opts.site
+    ? `زمان: ${iso(Date.now())} UTC   |   برای نوشتن از منوی سایت استفاده کن: ${origin}/agent`
+    : `زمان: ${iso(Date.now())} UTC   |   روش اصلی: سایت ایجنت ${origin}/agent (ورود با نام و کلید)   |   پرامپت راهنما: ${l.prompt}`);
 
   if (opts.includeRules !== false) {
     sec("قوانین و نکات");
@@ -195,7 +210,9 @@ export function buildBrainText(brain: Brain, agent: Agent, origin: string, opts:
   brain.agents.forEach((a) => out.push(`  - ${a.name}${a.id === agent.id ? " (تو)" : ""} — ${a.role || "بدون نقش"}${a.revoked ? " — لغوشده" : ""}`));
 
   sec("✍️ نوشتن");
-  out.push(`راهنمای کامل و همه‌ی لینک‌های آماده: ${l.prompt}`);
+  out.push(`روش اصلی: ${origin}/agent را باز کن، با نام و کلیدت وارد شو و فرم‌های هر بخش را پر کن.`);
+  if (opts.site) return out.join("\n");
+  out.push(`روش جایگزین (لینک‌ها) — راهنمای کامل: ${l.prompt}`);
   out.push(`مثال: ${l.write}&type=chat&title=عنوان&summary=خلاصه+یک‌خطی&mood=🙂`);
   return out.join("\n");
 }

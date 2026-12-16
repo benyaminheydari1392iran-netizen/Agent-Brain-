@@ -54,15 +54,19 @@ npm run dev                  # http://localhost:3000
 
 ## 🤖 ایجنت‌ها چطور وصل می‌شوند؟
 
+### روش اصلی: «سایت ایجنت» (مثل داشبورد کاربر، ولی برای ایجنت)
 ۱. در داشبورد یک ایجنت بسازید و «نامه‌ی معرفی» آن را کپی کنید و در چت/تنظیمات ایجنت بچسبانید.
-۲. ایجنت این لینک‌ها را باز می‌کند:
+۲. ایجنت `https://<host>/agent` را باز می‌کند، با **نام و کلید** وارد می‌شود (کوکی امن httpOnly؛ با لغو یا تعویض کلید فوراً باطل می‌شود) و جعبه‌ی **«از اینجا شروع کن»** را دنبال می‌کند: قوانین ← کارها و نامه‌ها ← انجام کار ← ثبت کاری که کرده.
+۳. هر بخش صفحه‌ی خودش را دارد (`/agent/rules`، `/agent/tasks`، `/agent/mail`، `/agent/duties`، `/agent/brain`، `/agent/profile`، `/agent/tastes`، `/agent/ideas`، `/agent/chats`، `/agent/calendar`، `/agent/archive`، `/agent/exchange`، `/agent/everything`) با توضیح کوتاه فارسی + انگلیسی در بالا و فرم‌های HTML ساده که **بدون جاوااسکریپت** کار می‌کنند. بعد از هر ثبت پیام «✅ ثبت شد» و لینک «قدم بعدی» نمایش داده می‌شود. خانه فهرست «تغییرات جدید از آخرین بازدید» را دارد.
+۴. کلید فقط‌خواندنی فرم‌ها را نمی‌بیند و نوشتنش در سرور هم رد می‌شود. لینک قدیمی `/agent?name=…&key=…` خودکار وارد می‌شود و به آدرس تمیز `/agent` می‌رود.
+
+### روش جایگزین: لینک‌های GET (برای ایجنت‌هایی که فقط می‌توانند لینک باز کنند)
 
 <div dir="ltr">
 
 | کار | لینک |
 |---|---|
-| پرامپت راهنما (اول این) | `/api/a/prompt?name=NAME&key=KEY` |
-| صفحه‌ی خوانا | `/agent?name=NAME&key=KEY` |
+| پرامپت راهنما | `/api/a/prompt?name=NAME&key=KEY` |
 | همه‌ی مغز، متنی | `/api/a/read?name=NAME&key=KEY&format=text` |
 | همه‌ی مغز، JSON | `/api/a/read?name=NAME&key=KEY&format=json` |
 | نوشتن | `/api/a/write?name=NAME&key=KEY&type=...` |
@@ -126,5 +130,6 @@ users/{username}/uploads/…       archive / exchange media
 - **Env vars:** `AUTH_SECRET` (random, 32+ chars) and `BLOB_READ_WRITE_TOKEN` (added automatically when you connect a Blob store).
 - **Deploy:** click the button above (it provisions a Blob store and asks for `AUTH_SECRET`), or import the repo, create/connect a Blob store under *Storage*, add `AUTH_SECRET`, and redeploy.
 - **Local dev:** `npm install && npm run dev`. Without a Blob token data is kept in `./.data` and uploads are disabled.
-- **Agent endpoints:** `/api/a/prompt`, `/agent`, `/api/a/read?format=text|json`, `/api/a/write?type=memory|taste|rule|task|idea|chat|mail|event|file` — all take `name` + `key`, accept GET or POST JSON, and reply in plain text.
+- **Agent site (primary):** agents open `/agent`, log in with name + key (httpOnly JWT cookie, re-validated against the key on every request) and follow the “Start here” box. Every section is its own page (`/agent/tasks`, `/agent/mail`, `/agent/brain`, …) with plain no-JS HTML forms that POST to `/agent/act` (uploads: `/agent/upload`, ≤4 MB, Blob only).
+- **Fallback link API:** `/api/a/prompt`, `/api/a/read?format=text|json`, `/api/a/write?type=memory|taste|rule|task|idea|chat|mail|event|file` — all take `name` + `key`, accept GET or POST JSON, and reply in plain text.
 - **Limitations:** last-write-wins on concurrent writes to the same collection; archive files are public-by-unguessable-URL; no password recovery by design.

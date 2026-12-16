@@ -32,6 +32,7 @@ export interface Agent {
   joinedAt?: number;
   lastSeen?: number;
   lastWrite?: number;
+  prevVisit?: number; // lastSeen at the start of the current visit; drives «new since your last visit»
 }
 
 export interface Memory {

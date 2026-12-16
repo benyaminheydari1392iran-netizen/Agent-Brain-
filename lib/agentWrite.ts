@@ -29,6 +29,11 @@ function findAgentByName(agents: Agent[], n?: string) {
 export async function agentWrite(params: Params): Promise<WriteResult> {
   const auth = await resolveAgent(params.name ?? null, params.key ?? null);
   if (!auth.ok) return bad(auth.error, auth.status);
+  return agentWriteAs(auth, params);
+}
+
+/** Same as agentWrite but for an agent that is already authenticated (agent site session). */
+export async function agentWriteAs(auth: { username: string; agent: Agent; agents: Agent[] }, params: Params): Promise<WriteResult> {
   const { username, agent, agents } = auth;
   const type = (params.type || "").trim() as WriteType;
 
